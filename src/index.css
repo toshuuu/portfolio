@@ -4,6 +4,57 @@
 @config "../tailwind.config.js";
 
 @layer base {
+  :root {
+    --neu-surface: #EBEBE6;
+    --neu-bg: #F5F5F0;
+    --shadow-dark: #d6d6d2;
+    --shadow-light: #ffffff;
+    --glass-fill: rgba(245, 245, 240, 0.78);
+    --glass-panel: rgba(235, 235, 230, 0.72);
+    --glass-edge: rgba(209, 209, 203, 0.75);
+    --ambient-color: rgba(110, 110, 105, 0.24);
+    --ambient-intensity: 0.34;
+    --app-card-radius: 14px;
+    --app-btn-radius: 10px;
+    --app-shadow-blur: 18px;
+    --app-glass-mix: 76%;
+    --app-blur: 16px;
+    --app-light-factor: 1;
+    --app-shine-mix: 72%;
+    --sculp-soft: 48%;
+    --sculp-clear: 0.85;
+    --sculp-bend: 18deg;
+    --sculp-light: 1.15;
+    --surface-raised:
+      inset 0 1px 1px color-mix(in srgb, var(--shadow-light) var(--app-shine-mix), transparent),
+      inset 1px 0 0 color-mix(in srgb, var(--shadow-light) 55%, transparent),
+      4px 4px var(--app-shadow-blur) var(--shadow-dark),
+      -3px -3px calc(var(--app-shadow-blur) * 0.7) var(--shadow-light);
+    --surface-pressed:
+      inset 3px 3px 7px var(--shadow-dark),
+      inset -3px -3px 7px color-mix(in srgb, var(--shadow-light) 90%, transparent);
+  }
+
+  .dark {
+    --neu-surface: #1E1E1E;
+    --neu-bg: #121212;
+    --shadow-dark: #070707;
+    --shadow-light: #2a2a2a;
+    --glass-fill: rgba(18, 18, 18, 0.78);
+    --glass-panel: rgba(30, 30, 30, 0.72);
+    --glass-edge: rgba(68, 68, 68, 0.65);
+    --ambient-color: rgba(215, 215, 210, 0.16);
+    --ambient-intensity: 0.22;
+    --surface-raised:
+      inset 0 1px 1px color-mix(in srgb, #ffffff 14%, transparent),
+      inset 1px 0 0 color-mix(in srgb, #ffffff 8%, transparent),
+      5px 5px var(--app-shadow-blur) var(--shadow-dark),
+      -3px -3px calc(var(--app-shadow-blur) * 0.7) var(--shadow-light);
+    --surface-pressed:
+      inset 3px 3px 8px var(--shadow-dark),
+      inset -2px -2px 6px var(--shadow-light);
+  }
+
   html {
     scroll-behavior: smooth;
   }
@@ -11,77 +62,487 @@
   body {
     @apply bg-light-bg text-light-text font-sans antialiased transition-colors duration-300;
     cursor: none;
-    /* Neumorphic pill shadow tokens — light mode defaults */
-    --neu-surface: #EBEBE6;
-    --shadow-dark: #d6d6d2;
-    --shadow-light: #ffffff;
+    overflow-x: clip;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    * {
+      cursor: none !important;
+    }
   }
 
   .dark body {
     @apply bg-dark-bg text-dark-text;
-    /* Dark mode overrides */
-    --neu-surface: #1E1E1E;
-    --shadow-dark: #0a0a0a;
-    --shadow-light: #1a1a1a;
   }
 
-  /* Hide default cursor everywhere — replaced by CursorGlow */
-  * {
-    cursor: none !important;
+  /* Pixel Cat Theme (inspired by glowing white-on-black pixel cat) */
+  :root.cat-theme {
+    --neu-surface: #080808;
+    --neu-bg: #000000;
+    --shadow-dark: #000000;
+    --shadow-light: rgba(255, 255, 255, 0.24);
+    --glass-fill: rgba(0, 0, 0, 0.84);
+    --glass-panel: rgba(8, 8, 8, 0.8);
+    --glass-edge: rgba(255, 255, 255, 0.3);
+    --surface-raised:
+      inset 0 1px 1px rgba(255, 255, 255, 0.22),
+      0 0 18px -6px rgba(255, 255, 255, 0.2),
+      0 6px 20px rgba(0, 0, 0, 0.9);
+    --surface-pressed:
+      inset 2px 2px 6px rgba(0, 0, 0, 0.95),
+      inset -1px -1px 4px rgba(255, 255, 255, 0.16);
+    color-scheme: dark;
+  }
+
+  :root.cat-theme body {
+    background-color: #000000 !important;
+    color: #ffffff !important;
+  }
+
+  :root.cat-theme .text-light-text,
+  :root.cat-theme .dark\:text-dark-text {
+    color: #ffffff !important;
+  }
+
+  :root.cat-theme .text-light-textMuted,
+  :root.cat-theme .dark\:text-dark-textMuted {
+    color: #b4b4b4 !important;
+  }
+
+  :root.cat-theme .border-light-border,
+  :root.cat-theme .dark\:border-dark-border {
+    border-color: rgba(255, 255, 255, 0.2) !important;
+  }
+}
+
+/* Material-specific overrides driven by The Lab */
+:root[data-material="frosted"] {
+  --app-shine-mix: 45%;
+}
+
+:root[data-material="neumorphic"] {
+  --app-blur: 0px;
+}
+
+/* Smooth theme & material transitions across surfaces */
+body,
+header,
+.liquid-surface,
+.neumorphic-card,
+.btn-primary,
+.btn-secondary,
+.skill-pill,
+.neumorphic-switch,
+.lab-dialog {
+  transition:
+    background-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.25s ease,
+    border-color 0.28s ease,
+    border-radius 0.28s ease,
+    box-shadow 0.3s ease;
+}
+
+/* Ambient glowing blobs */
+.ambient-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: clamp(0.08, calc(var(--ambient-intensity) * var(--app-light-factor)), 0.72);
+  transition: opacity 0.45s ease;
+}
+
+.ambient-blob {
+  position: absolute;
+  pointer-events: none;
+}
+
+.ambient-blob-1 {
+  width: min(65vw, 760px);
+  aspect-ratio: 1.25;
+  left: -14%;
+  top: 6%;
+}
+
+.ambient-blob-2 {
+  width: min(52vw, 620px);
+  aspect-ratio: 1.15;
+  right: -12%;
+  top: 18%;
+}
+
+.ambient-blob-3 {
+  width: min(48vw, 560px);
+  aspect-ratio: 1.3;
+  left: 26%;
+  bottom: -10%;
+}
+
+.ambient-blob span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 46% 54% 52% 48% / 50% 44% 56% 50%;
+  background: radial-gradient(ellipse at center, var(--ambient-color) 0%, transparent 68%);
+  filter: blur(28px);
+  animation: blob-breathe 15s ease-in-out infinite alternate;
+}
+
+.ambient-blob-1 span {
+  translate: 0 var(--blob-drift-1, 0px);
+}
+
+.ambient-blob-2 span {
+  translate: 0 var(--blob-drift-2, 0px);
+  animation-duration: 20s;
+  animation-delay: -6s;
+}
+
+.ambient-blob-3 span {
+  translate: 0 var(--blob-drift-3, 0px);
+  animation-duration: 24s;
+  animation-delay: -11s;
+}
+
+@keyframes blob-breathe {
+  0% {
+    border-radius: 44% 56% 52% 48% / 52% 44% 56% 48%;
+    transform: rotate(-8deg) scale(0.95, 1.06);
+  }
+  50% {
+    border-radius: 56% 44% 44% 56% / 44% 56% 48% 52%;
+    transform: rotate(3deg) scale(1.05, 0.96);
+  }
+  100% {
+    border-radius: 48% 52% 58% 42% / 56% 46% 54% 44%;
+    transform: rotate(10deg) scale(1.12, 0.9);
   }
 }
 
 @layer components {
-  /* Buttons */
+  .liquid-surface {
+    border-radius: var(--app-card-radius);
+    background-color: color-mix(in srgb, var(--neu-surface) var(--app-glass-mix), transparent);
+    background-image: radial-gradient(
+      ellipse 70% 28px at var(--light-x, 24%) var(--light-y, 0%),
+      color-mix(in srgb, var(--shadow-light) var(--app-shine-mix), transparent),
+      transparent
+    );
+    border: 1px solid var(--glass-edge);
+    box-shadow: var(--surface-raised);
+  }
+
+  @supports (backdrop-filter: blur(1px)) {
+    :root:not([data-material="neumorphic"]) .liquid-surface {
+      backdrop-filter: blur(var(--app-blur)) saturate(1.05);
+    }
+  }
+
+  :root[data-material="neumorphic"] .liquid-surface {
+    background-color: var(--neu-surface);
+    backdrop-filter: none;
+    border-color: transparent;
+  }
+
+  .nav-glass {
+    background-color: color-mix(in srgb, var(--neu-bg) var(--app-glass-mix), transparent);
+    border-bottom: 1px solid var(--glass-edge);
+    box-shadow: 0 6px 24px -14px var(--shadow-dark);
+  }
+
+  @supports (backdrop-filter: blur(1px)) {
+    :root:not([data-material="neumorphic"]) .nav-glass {
+      backdrop-filter: blur(var(--app-blur)) saturate(1.05);
+    }
+  }
+
+  :root[data-material="neumorphic"] .nav-glass {
+    background-color: var(--neu-bg);
+    backdrop-filter: none;
+  }
+
   .btn-base {
-    @apply px-5 py-2.5 rounded-lg font-medium transition-all duration-300 flex items-center justify-center gap-2 text-sm tracking-wide;
+    @apply px-5 py-2.5 font-medium flex items-center justify-center gap-2 text-sm tracking-wide;
+    border-radius: var(--app-btn-radius);
   }
-  
-  .btn-primary {
-    @apply px-5 py-2.5 rounded-lg font-medium transition-all duration-300 flex items-center justify-center gap-2 text-sm tracking-wide bg-transparent border border-light-border text-light-textMuted
-    hover:text-light-text hover:bg-light-surface hover:-translate-y-[2px] hover:shadow-neumorphic-light-rest
-    active:translate-y-[1px] active:shadow-neumorphic-light-pressed
-    dark:border-dark-border dark:text-dark-textMuted dark:hover:text-dark-text dark:hover:bg-dark-surface dark:hover:shadow-neumorphic-dark-rest
-    dark:active:shadow-neumorphic-dark-pressed;
-  }
-  
+
+  .btn-primary,
   .btn-secondary {
-    @apply px-5 py-2.5 rounded-lg font-medium transition-all duration-300 flex items-center justify-center gap-2 text-sm tracking-wide bg-transparent border border-light-border text-light-textMuted
-    hover:text-light-text hover:bg-light-surface hover:-translate-y-[2px] hover:shadow-neumorphic-light-rest
-    active:translate-y-[1px] active:shadow-neumorphic-light-pressed
-    dark:border-dark-border dark:text-dark-textMuted dark:hover:text-dark-text dark:hover:bg-dark-surface dark:hover:shadow-neumorphic-dark-rest
-    dark:active:shadow-neumorphic-dark-pressed;
+    @apply px-5 py-2.5 font-medium flex items-center justify-center gap-2 text-sm tracking-wide border border-light-border text-light-textMuted dark:border-dark-border dark:text-dark-textMuted;
+    border-radius: var(--app-btn-radius);
+    background-color: color-mix(in srgb, var(--neu-surface) var(--app-glass-mix), transparent);
+    background-image: radial-gradient(
+      ellipse 70% 18px at var(--light-x, 30%) var(--light-y, 0%),
+      color-mix(in srgb, var(--shadow-light) var(--app-shine-mix), transparent),
+      transparent
+    );
+    box-shadow: var(--surface-raised);
   }
 
-  /* Cards */
+  .btn-primary:hover,
+  .btn-secondary:hover {
+    @apply text-light-text dark:text-dark-text;
+    transform: translateY(-2px);
+  }
+
+  .btn-primary:active,
+  .btn-secondary:active {
+    transform: translateY(1px);
+    box-shadow: var(--surface-pressed);
+  }
+
   .neumorphic-card {
-    @apply bg-light-surface shadow-neumorphic-light-rest rounded-xl p-8 transition-all duration-300 border border-transparent
-    hover:shadow-neumorphic-light-hover hover:-translate-y-[2px] hover:border-light-border/50
-    dark:bg-dark-surface dark:shadow-neumorphic-dark-rest
-    dark:hover:shadow-neumorphic-dark-hover dark:hover:border-dark-border/50;
+    padding: 2rem;
+    border-radius: var(--app-card-radius);
+    background-color: color-mix(in srgb, var(--neu-surface) var(--app-glass-mix), transparent);
+    background-image: radial-gradient(
+      ellipse 72% 24px at var(--light-x, 22%) var(--light-y, 0%),
+      color-mix(in srgb, var(--shadow-light) var(--app-shine-mix), transparent),
+      transparent
+    );
+    border: 1px solid var(--glass-edge);
+    box-shadow: var(--surface-raised);
   }
 
-  /* Theme Switch */
+  @supports (backdrop-filter: blur(1px)) {
+    :root:not([data-material="neumorphic"]) .neumorphic-card {
+      backdrop-filter: blur(var(--app-blur));
+    }
+  }
+
+  :root[data-material="neumorphic"] .neumorphic-card {
+    background-color: var(--neu-surface);
+    backdrop-filter: none;
+    border-color: transparent;
+  }
+
+  .neumorphic-card:hover {
+    transform: translateY(-2px);
+  }
+
+  .skill-pill {
+    border-radius: var(--app-btn-radius);
+    background-color: color-mix(in srgb, var(--neu-surface) var(--app-glass-mix), transparent);
+    border: 1px solid var(--glass-edge);
+    box-shadow: var(--surface-raised);
+  }
+
+  .skill-pill[data-pressed="true"],
+  .skill-pill:active {
+    box-shadow: var(--surface-pressed);
+  }
+
   .neumorphic-switch {
-    @apply w-12 h-6 rounded-full bg-light-surface shadow-neumorphic-light-pressed relative cursor-pointer
-    dark:bg-dark-surface dark:shadow-neumorphic-dark-pressed;
+    @apply w-12 h-6 rounded-full relative cursor-pointer;
+    background-color: var(--neu-surface);
+    box-shadow: var(--surface-pressed);
   }
-  
+
   .neumorphic-switch-thumb {
-    @apply w-4 h-4 rounded-full bg-light-text shadow-sm absolute top-1 left-1 transition-transform duration-300
-    dark:bg-dark-text;
+    @apply w-4 h-4 rounded-full bg-light-text shadow-sm absolute top-1 left-1 transition-transform duration-300 dark:bg-dark-text;
   }
-  
+
   .dark .neumorphic-switch-thumb {
     @apply translate-x-6;
   }
-  
-  /* Sections */
+
   .section-container {
-    @apply max-w-5xl mx-auto px-6 py-24;
+    @apply max-w-5xl mx-auto px-6 py-24 relative z-10;
   }
-  
+
   .section-label {
     @apply text-xs font-semibold tracking-[0.2em] text-light-textMuted dark:text-dark-textMuted uppercase mb-6 block;
+  }
+}
+
+/* Interactive Hero & Lab Glass Sculpture */
+.glass-sculpture {
+  position: relative;
+  width: clamp(140px, 18vw, 220px);
+  aspect-ratio: 1.15;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  touch-action: pan-y;
+  cursor: grab;
+  isolation: isolate;
+}
+
+.glass-sculpture:active {
+  cursor: grabbing;
+}
+
+.glass-sculpture::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 16%;
+  right: 16%;
+  bottom: 2%;
+  height: 12%;
+  background: radial-gradient(ellipse, var(--shadow-dark), transparent 70%);
+  filter: blur(4px);
+}
+
+.sculpture-axis {
+  display: block;
+  width: 82%;
+  height: 84%;
+  margin: auto;
+  position: relative;
+}
+
+.sculpture-torus {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50% 46% var(--sculp-soft) 52%;
+  background:
+    radial-gradient(ellipse at var(--light-x, 72%) var(--light-y, 16%), #ffffffed 0%, transparent 18%),
+    repeating-conic-gradient(
+      from var(--sculp-bend) at 52% 55%,
+      #fff2 0deg 1deg,
+      transparent 2deg 9deg
+    ),
+    conic-gradient(
+      from var(--sculp-bend),
+      #626b70,
+      #f8fafb 8%,
+      #bbc4c8 14%,
+      #50575a 27%,
+      #d9dfe2 33%,
+      #fff 38%,
+      #828b90 47%,
+      #343d42 55%,
+      #fcffff 69%,
+      #adb8be 82%,
+      #434d54 91%,
+      #626b70
+    );
+  mask: radial-gradient(ellipse 25% 23% at 50% 48%, transparent 84%, #000 101%);
+  -webkit-mask: radial-gradient(ellipse 25% 23% at 50% 48%, transparent 84%, #000 101%);
+  box-shadow:
+    inset 2px 3px 4px #fffffff2,
+    inset -3px -4px 5px #2b353bab;
+  opacity: var(--sculp-clear);
+  filter: brightness(var(--sculp-light));
+  transform: rotate(-18deg) skewX(-6deg);
+  animation: sculpt-morph 9s ease-in-out infinite alternate;
+  transition:
+    border-radius 0.25s ease,
+    opacity 0.2s ease,
+    filter 0.2s ease;
+}
+
+.sculpture-torus::after {
+  content: "";
+  position: absolute;
+  inset: 22% 20% 25%;
+  border-radius: 50%;
+  transform: rotate(var(--sculp-bend));
+  box-shadow:
+    inset 4px 5px 5px #2c393ea6,
+    2px 3px 4px #fffd,
+    -4px -4px 5px #414b50aa;
+}
+
+@keyframes sculpt-morph {
+  to {
+    transform: rotate(-8deg) skewX(5deg) scale(0.95, 1.04);
+  }
+}
+
+.sculpture-lens {
+  position: absolute;
+  inset: 15%;
+  border-radius: 48% 52% 45% 55%;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0.22), transparent 46%, rgba(160, 175, 185, 0.16));
+  box-shadow: inset 0 1px 3px rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(1px);
+  pointer-events: none;
+}
+
+.glass-sculpture.liquid .sculpture-lens {
+  backdrop-filter: url(#liquid-refraction) blur(0.4px);
+}
+
+.glass-sculpture.frosted .sculpture-torus {
+  background: conic-gradient(
+    from var(--sculp-bend),
+    #8d999f,
+    #edf2f3,
+    #b4c0c4,
+    #f1f3f3,
+    #859297
+  );
+  filter: brightness(var(--sculp-light)) blur(0.8px);
+}
+
+.glass-sculpture.frosted .sculpture-lens {
+  backdrop-filter: blur(5px);
+}
+
+.glass-sculpture.neumorphic .sculpture-torus {
+  background: linear-gradient(
+    calc(130deg + var(--sculp-bend)),
+    var(--shadow-light),
+    var(--neu-surface) 60%,
+    var(--shadow-dark)
+  );
+  box-shadow: var(--surface-raised);
+}
+
+.glass-sculpture.neumorphic .sculpture-lens {
+  background: var(--neu-bg);
+  box-shadow: var(--surface-pressed);
+  backdrop-filter: none;
+}
+
+/* The Lab floating panel */
+.lab-dialog {
+  width: min(440px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  border-radius: var(--app-card-radius);
+  padding: 1.5rem;
+  border: 1px solid var(--glass-edge);
+  background-color: color-mix(in srgb, var(--neu-surface) 82%, transparent);
+  box-shadow: var(--surface-raised);
+  overscroll-behavior: contain;
+}
+
+@media (min-width: 900px) {
+  .lab-dialog {
+    margin-right: 28px;
+    margin-left: auto;
+  }
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  .lab-dialog {
+    backdrop-filter: blur(18px) saturate(1.1);
+  }
+}
+
+.lab-dialog::backdrop {
+  background: rgba(12, 12, 12, 0.24);
+  backdrop-filter: blur(2px);
+}
+
+@media (max-width: 700px) {
+  .ambient-blob-3 {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

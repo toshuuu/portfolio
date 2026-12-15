@@ -1,13 +1,14 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { portfolioData } from '../data/portfolioData';
+import { motion, useReducedMotion } from "framer-motion";
+import { portfolioData } from "../data/portfolioData";
+import { tactileSpring } from "../motion";
 
 const Learning = () => {
   const { learning } = portfolioData;
+  const shouldReduce = useReducedMotion();
 
   const fadeInVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.5 } }
+    hidden: shouldReduce ? { opacity: 1 } : { opacity: 0, y: 20 },
+    visible: { opacity: 1, y: 0, transition: { duration: 0.5 } },
   };
 
   return (
@@ -19,15 +20,20 @@ const Learning = () => {
         variants={fadeInVariants}
       >
         <span className="section-label">Currently Exploring</span>
-        
-        <div className="mt-8 flex flex-wrap gap-4">
+
+        <div className="mt-8 flex flex-wrap gap-3">
           {learning.map((topic, index) => (
-            <div 
-              key={index}
-              className="px-4 py-2 bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-lg text-sm font-medium hover:-translate-y-0.5 transition-transform duration-300 shadow-sm"
+            <motion.div
+              key={topic}
+              initial={shouldReduce ? false : { opacity: 0, y: 8 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              whileHover={shouldReduce ? undefined : { y: -2, scale: 1.03 }}
+              transition={{ ...tactileSpring, delay: index * 0.04 }}
+              className="skill-pill px-4 py-2 text-sm font-medium text-light-text dark:text-dark-text"
             >
               {topic}
-            </div>
+            </motion.div>
           ))}
         </div>
       </motion.div>

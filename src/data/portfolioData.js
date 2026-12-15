@@ -1,10 +1,10 @@
 export const portfolioData = {
   person: {
     name: "Toshal Kirange",
-    label: "Computer Science Student / Developer",
-    shortBio: "Building software, solving problems, and learning in public.",
+    label: "Computer Science Student / Developer / Larper",
+    shortBio: "Building software, solving problems, and sleeping in public.",
     fullBio: "I'm a Computer Science Engineering student focused on building practical software and improving my problem-solving skills by solving challenging DSA problems.",
-    status: "Currently building & learning"
+    status: "Currently Sleeping"
   },
   links: {
     github: "https://github.com/toshuuu ",
@@ -21,9 +21,9 @@ export const portfolioData = {
     { category: "LANGUAGES", items: "C++ · JavaScript · Python" },
     { category: "FRONTEND", items: "React · Vite · HTML · CSS" },
     { category: "BACKEND", items: "Node.js · Express" },
-    { category: "DATABASE", items: "MongoDB · SQL" },
-    { category: "TOOLS", items: "Git · GitHub · Postman · Vercel · Npm" },
-    { category: "CS FUNDAMENTALS", items: "DSA · OOP · DBMS · Operating Systems · Computer Networks" }
+    { category: "DATABASE", items: "MongoDB · MySql · Sqlite · PostgreSQL" },
+    { category: "TOOLS", items: "Git · GitHub · Postman · Vercel · Render · Npm" },
+    { category: "CS FUNDAMENTALS", items: "DSA · OOPS · DBMS · Operating Systems · Computer Networks" }
   ],
   projects: [
     {
@@ -42,6 +42,14 @@ export const portfolioData = {
       github: "#",
       demo: "#"
     },
+    {
+      id: "03",
+      name: "P2P Automation Platform",
+      description: "Multi-tenant Procure-to-Pay platform for manufacturers covering MRP & inventory, RFQs, purchase orders, goods receipt, 3-way invoice matching, and maker-checker payments—built with PostgreSQL row-level security, outbox event dispatching, deterministic email parsing, and 129 RBAC-guarded API endpoints.",
+      tech: "TypeScript · NestJS · PostgreSQL · React · Vite · Docker",
+      github: "#",
+      demo: "#"
+    },
     // {
     //   id: "03",
     //   name: "PROJECT NAME",
@@ -56,11 +64,11 @@ export const portfolioData = {
       // LeetCode username — used for live API fetch
       username: "toshal__",
       // Fallback values shown while loading or if API is unavailable
-      solved: 260,
-      easy: 120,
-      medium: 125,
-      hard: 15,
-      contestRating: 1559,
+      solved: 364,
+      easy: 183,
+      medium: 164,
+      hard: 17,
+      contestRating: 1662,
       target: 500,
       // Approximate totals per difficulty (used for bar width % calculation)
       // These come from the API but are set here as reference values
@@ -91,8 +99,38 @@ export const portfolioData = {
   learning: [
     "Advanced DSA",
     "Backend Architecture",
-    // "AI / ML",
-    "System Design",
-    "Open Source"
+    "AI / ML",
+    "System Design"
+    // "Open Source"
+  ],
+  currentWork: [
+    {
+      name: "Liquid Glass & Motion Animations",
+      description: "Exploring physics-driven UI surfaces, optical refraction, and tactile neumorphism in React.",
+      status: "Experimenting",
+      stack: "React · Framer Motion · Tailwind CSS",
+      href: "#projects"
+    },
+    {
+      name: "DSA & Problem Solving",
+      description: "Working consistently toward a 500-problem milestone across trees, graphs, and DP.",
+      status: "Active",
+      stack: "C++ · LeetCode · Algorithms",
+      href: "#coding-journey"
+    },
+    {
+      name: "P2P Automation Platform",
+      description: "Architecting a multi-tenant Procure-to-Pay system with PostgreSQL RLS, 3-way invoice matching, MRP, and maker-checker payments.",
+      status: "Building",
+      stack: "NestJS · PostgreSQL · React",
+      href: "#projects"
+    },
+    // {
+    //   name: "Backend & System Design",
+    //   description: "Building resilient REST APIs, real-time sockets, and clean database schemas.",
+    //   status: "Building",
+    //   stack: "Node.js · Express · MongoDB",
+    //   href: "#skills"
+    // }
   ]
 };
