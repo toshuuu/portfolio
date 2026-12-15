@@ -1,9 +1,16 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { motion, useMotionValue, useSpring, useReducedMotion } from 'framer-motion';
-import { portfolioData } from '../data/portfolioData';
-import CodeSnippet from './CodeSnippet';
+import { useRef } from "react";
+import {
+  motion,
+  useMotionValue,
+  useSpring,
+  useScroll,
+  useTransform,
+  useReducedMotion,
+} from "framer-motion";
+import { portfolioData } from "../data/portfolioData";
+import CodeSnippet from "./CodeSnippet";
+import PixelCat from "./PixelCat";
 
-// Magnetic button: pulls toward cursor within hover radius
 const MagneticBtn = ({ children, className, href, target, rel }) => {
   const shouldReduce = useReducedMotion();
   const ref = useRef(null);
@@ -13,12 +20,16 @@ const MagneticBtn = ({ children, className, href, target, rel }) => {
   const sy = useSpring(y, { stiffness: 200, damping: 18 });
 
   const onMove = (e) => {
-    if (shouldReduce) return;
+    if (shouldReduce || e.pointerType === "touch" || !ref.current) return;
     const rect = ref.current.getBoundingClientRect();
+    const u = (e.clientX - rect.left) / rect.width;
+    const v = (e.clientY - rect.top) / rect.height;
+    ref.current.style.setProperty("--light-x", `${u * 100}%`);
+    ref.current.style.setProperty("--light-y", `${v * 100}%`);
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
-    x.set((e.clientX - cx) * 0.35);
-    y.set((e.clientY - cy) * 0.35);
+    x.set((e.clientX - cx) * 0.3);
+    y.set((e.clientY - cy) * 0.3);
   };
 
   const onLeave = () => {
@@ -32,137 +43,137 @@ const MagneticBtn = ({ children, className, href, target, rel }) => {
       href={href}
       target={target}
       rel={rel}
-      className={`${className} cursor-none`}
-      style={{ x: sx, y: sy }}
+      className={className}
+      style={shouldReduce ? undefined : { x: sx, y: sy }}
       onPointerMove={onMove}
       onPointerLeave={onLeave}
-      whileTap={{ scale: 0.96 }}
+      whileTap={shouldReduce ? undefined : { scale: 0.96 }}
     >
       {children}
     </motion.a>
   );
 };
 
-// Floating ambient orb
-const Orb = ({ x, y, size, delay, duration }) => {
-  const shouldReduce = useReducedMotion();
-  if (shouldReduce) return null;
-  return (
-    <motion.div
-      className="absolute rounded-full pointer-events-none"
-      style={{
-        left: x,
-        top: y,
-        width: size,
-        height: size,
-        background: 'radial-gradient(circle, rgba(160,160,150,0.12) 0%, transparent 70%)',
-      }}
-      animate={{
-        y: [0, -24, 0],
-        x: [0, 10, 0],
-        scale: [1, 1.08, 1],
-        opacity: [0.6, 1, 0.6],
-      }}
-      transition={{
-        duration,
-        delay,
-        repeat: Infinity,
-        ease: 'easeInOut',
-      }}
-    />
-  );
-};
-
 const Hero = () => {
   const { person, links } = portfolioData;
   const shouldReduce = useReducedMotion();
+  const sectionRef = useRef(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start start", "end start"],
+  });
+  const textParallax = useTransform(scrollYProgress, [0, 1], [0, -32]);
+  const sculpParallax = useTransform(scrollYProgress, [0, 1], [0, 44]);
+  const sculpScale = useTransform(scrollYProgress, [0, 1], [1, 0.92]);
 
   const containerVariants = {
     hidden: { opacity: 0 },
     visible: {
       opacity: 1,
       transition: {
-        staggerChildren: 0.15,
-        delayChildren: 0.2,
+        staggerChildren: 0.14,
+        delayChildren: 0.15,
       },
     },
   };
 
   const itemVariants = {
-    hidden: { opacity: 0, y: 18 },
+    hidden: shouldReduce
+      ? { opacity: 1 }
+      : { opacity: 0, y: 18, filter: "blur(4px)" },
     visible: {
       opacity: 1,
       y: 0,
-      transition: { type: 'spring', stiffness: 100, damping: 20 },
+      filter: "blur(0px)",
+      transition: { type: "spring", stiffness: 110, damping: 20 },
     },
   };
 
   return (
-    <section className="min-h-screen flex items-center pt-20 px-6 max-w-5xl mx-auto relative overflow-hidden">
-      {/* Ambient floating orbs */}
-      <Orb x="70%" y="20%" size={360} delay={0} duration={7} />
-      <Orb x="10%" y="55%" size={220} delay={2} duration={9} />
-      <Orb x="85%" y="65%" size={160} delay={4} duration={6.5} />
-
+    <section
+      ref={sectionRef}
+      className="min-h-screen flex items-center pt-24 pb-16 px-6 max-w-5xl mx-auto relative z-10 overflow-hidden"
+    >
       {/* Easter-egg snippet — bottom-right, intentionally subtle */}
       <CodeSnippet
         code={`// TODO: become cracked at DSA`}
+        reveal={`// hint: poke the cat a few times for The Lab`}
         align="right"
-        className="absolute bottom-8 right-0 hidden sm:block"
+        className="absolute bottom-8 right-6 hidden sm:block"
       />
 
-      <motion.div
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
-        className="w-full relative z-10"
-      >
-        <motion.span
-          variants={itemVariants}
-          className="text-[10px] font-bold tracking-[0.3em] uppercase text-light-textMuted dark:text-dark-textMuted mb-6 block"
+      <div className="w-full grid grid-cols-1 md:grid-cols-[1.25fr_0.75fr] items-center gap-12 relative z-10">
+        <motion.div
+          variants={containerVariants}
+          initial="hidden"
+          animate="visible"
+          style={shouldReduce ? undefined : { y: textParallax }}
+          className="w-full"
         >
-          {person.label}
-        </motion.span>
-
-        <motion.h1
-          variants={itemVariants}
-          className="text-5xl md:text-7xl font-semibold tracking-tight mb-8"
-        >
-          {person.name}
-        </motion.h1>
-
-        <motion.p
-          variants={itemVariants}
-          className="text-lg md:text-xl text-light-textMuted dark:text-dark-textMuted max-w-xl mb-12 leading-relaxed"
-        >
-          {person.shortBio}
-        </motion.p>
-
-        <motion.div variants={itemVariants} className="flex flex-wrap items-center gap-4 mb-16">
-          <MagneticBtn href="#projects" className="btn-primary">
-            View Projects
-          </MagneticBtn>
-          <MagneticBtn
-            href={links.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-secondary"
+          <motion.span
+            variants={itemVariants}
+            className="text-[10px] font-bold tracking-[0.3em] uppercase text-light-textMuted dark:text-dark-textMuted mb-6 block"
           >
-            GitHub
-          </MagneticBtn>
+            {person.label}
+          </motion.span>
+
+          <motion.h1
+            variants={itemVariants}
+            className="text-5xl md:text-7xl font-semibold tracking-tight mb-8"
+          >
+            {person.name}
+          </motion.h1>
+
+          <motion.p
+            variants={itemVariants}
+            className="text-lg md:text-xl text-light-textMuted dark:text-dark-textMuted max-w-xl mb-12 leading-relaxed"
+          >
+            {person.shortBio}
+          </motion.p>
+
+          <motion.div
+            variants={itemVariants}
+            className="flex flex-wrap items-center gap-4 mb-16"
+          >
+            <MagneticBtn href="#projects" className="btn-primary">
+              View Projects
+            </MagneticBtn>
+            <MagneticBtn
+              href={links.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-secondary"
+            >
+              GitHub
+            </MagneticBtn>
+          </motion.div>
+
+          <motion.div
+            variants={itemVariants}
+            className="flex items-center gap-3 text-xs font-medium text-light-textMuted dark:text-dark-textMuted uppercase tracking-wider"
+          >
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-light-text dark:bg-dark-text opacity-40" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-light-text dark:bg-dark-text opacity-70" />
+            </span>
+            {person.status}
+          </motion.div>
         </motion.div>
 
         <motion.div
-          variants={itemVariants}
-          className="flex items-center gap-3 text-xs font-medium text-light-textMuted dark:text-dark-textMuted uppercase tracking-wider"
+          initial={shouldReduce ? false : { opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          style={
+            shouldReduce
+              ? undefined
+              : { y: sculpParallax, scale: sculpScale }
+          }
+          transition={{ type: "spring", stiffness: 100, damping: 20, delay: 0.25 }}
+          className="flex flex-col items-center justify-center"
         >
-          <span className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-light-text dark:bg-dark-text opacity-40"></span>
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-light-text dark:bg-dark-text opacity-70"></span>
-          </span>
-          {person.status}
+          <PixelCat />
         </motion.div>
-      </motion.div>
+      </div>
     </section>
   );
 };

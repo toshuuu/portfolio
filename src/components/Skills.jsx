@@ -1,36 +1,43 @@
-import React, { useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
-import { portfolioData } from '../data/portfolioData';
-import CodeSnippet from './CodeSnippet';
+import { useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import { Code2, Layout, Server, Database, Wrench, Cpu } from "lucide-react";
+import { portfolioData } from "../data/portfolioData";
+import CodeSnippet from "./CodeSnippet";
+import { tactileSpring } from "../motion";
 
-// Individual skill pill with neumorphic press effect
+const categoryIcons = {
+  LANGUAGES: Code2,
+  FRONTEND: Layout,
+  BACKEND: Server,
+  DATABASE: Database,
+  TOOLS: Wrench,
+  "CS FUNDAMENTALS": Cpu,
+};
+
 const SkillPill = ({ label, index }) => {
   const [pressed, setPressed] = useState(false);
   const shouldReduce = useReducedMotion();
 
   return (
     <motion.button
-      initial={shouldReduce ? false : { opacity: 0, scale: 0.85 }}
+      type="button"
+      initial={shouldReduce ? false : { opacity: 0, scale: 0.88 }}
       whileInView={{ opacity: 1, scale: 1 }}
       viewport={{ once: true }}
+      whileHover={shouldReduce ? undefined : { y: -2, scale: 1.03 }}
       transition={{
-        type: 'spring',
-        stiffness: 180,
-        damping: 18,
-        delay: index * 0.04,
+        type: "spring",
+        stiffness: 200,
+        damping: 19,
+        delay: index * 0.035,
       }}
       onPointerDown={() => setPressed(true)}
       onPointerUp={() => setPressed(false)}
       onPointerLeave={() => setPressed(false)}
-      className="cursor-none select-none px-3 py-1.5 rounded-lg text-xs font-medium
-        text-light-text dark:text-dark-text
-        transition-shadow duration-150"
+      data-pressed={pressed ? "true" : undefined}
+      className="skill-pill select-none px-3 py-1.5 text-xs font-medium text-light-text dark:text-dark-text transition-transform duration-150"
       style={{
-        boxShadow: pressed
-          ? 'inset 3px 3px 7px var(--shadow-dark, #d6d6d2), inset -3px -3px 7px var(--shadow-light, #ffffff)'
-          : '3px 3px 7px var(--shadow-dark, #d6d6d2), -3px -3px 7px var(--shadow-light, #ffffff)',
-        background: 'var(--neu-surface, #EBEBE6)',
-        transform: pressed ? 'scale(0.94)' : 'scale(1)',
+        transform: pressed ? "scale(0.95)" : undefined,
       }}
     >
       {label}
@@ -43,15 +50,15 @@ const Skills = () => {
   const shouldReduce = useReducedMotion();
 
   const rowVariants = {
-    hidden: { opacity: 0, x: -20 },
+    hidden: shouldReduce ? { opacity: 1 } : { opacity: 0, x: -16 },
     visible: (i) => ({
       opacity: 1,
       x: 0,
       transition: {
-        type: 'spring',
-        stiffness: 100,
+        type: "spring",
+        stiffness: 110,
         damping: 20,
-        delay: i * 0.08,
+        delay: i * 0.07,
       },
     }),
   };
@@ -59,37 +66,45 @@ const Skills = () => {
   return (
     <section id="skills" className="section-container">
       <motion.div
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, margin: '-100px' }}
-        variants={{
-          hidden: { opacity: 0, y: 20 },
-          visible: { opacity: 1, y: 0, transition: { duration: 0.5 } },
-        }}
+        initial={shouldReduce ? false : { opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-100px" }}
+        transition={{ duration: 0.5 }}
       >
         <span className="section-label">Skills &amp; Technologies</span>
 
         {/* Easter-egg snippet — sits quietly beside the section label */}
         <CodeSnippet
           code={`if (coffee) { code(); }`}
+          reveal={`// while(true) coffee++;`}
           className="mb-8 -mt-2"
         />
 
         <div className="mt-12 border-t border-light-border dark:border-dark-border">
           {skills.map((skill, index) => {
-            const items = skill.items.split(' · ').map((s) => s.trim());
+            const items = skill.items.split(" · ").map((s) => s.trim());
+            const Icon = categoryIcons[skill.category] || Code2;
             return (
               <motion.div
-                key={index}
+                key={skill.category}
                 custom={index}
                 variants={rowVariants}
                 initial="hidden"
                 whileInView="visible"
-                viewport={{ once: true, margin: '-60px' }}
+                viewport={{ once: true, margin: "-60px" }}
                 className="py-6 border-b border-light-border dark:border-dark-border grid grid-cols-1 md:grid-cols-4 gap-4 items-start"
               >
-                <div className="text-[11px] font-bold tracking-[0.15em] text-light-textMuted dark:text-dark-textMuted md:col-span-1 pt-1">
-                  {skill.category}
+                <div className="flex items-center gap-2.5 text-[11px] font-bold tracking-[0.15em] text-light-textMuted dark:text-dark-textMuted md:col-span-1 pt-1">
+                  <motion.span
+                    whileHover={
+                      shouldReduce ? undefined : { rotate: -10, scale: 1.15 }
+                    }
+                    transition={tactileSpring}
+                    className="inline-flex text-light-text dark:text-dark-text opacity-75"
+                  >
+                    <Icon size={14} />
+                  </motion.span>
+                  <span>{skill.category}</span>
                 </div>
                 <div className="md:col-span-3 flex flex-wrap gap-2">
                   {items.map((item, i) => (

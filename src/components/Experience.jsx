@@ -1,10 +1,16 @@
-import React from 'react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from "framer-motion";
+import { gentleSpring } from "../motion";
 
 const Experience = () => {
+  const shouldReduce = useReducedMotion();
+
   const fadeInVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.5 } }
+    hidden: shouldReduce ? { opacity: 1 } : { opacity: 0, y: 20 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: gentleSpring,
+    },
   };
 
   return (
@@ -21,25 +27,18 @@ const Experience = () => {
           {/* Timeline dot */}
           <div className="absolute -left-[5px] top-0 w-2 h-2 rounded-full bg-light-border dark:bg-dark-border" />
 
-          <p className="text-light-textMuted dark:text-dark-textMuted text-sm leading-relaxed">
-            Nothing here yet — still in the building phase.
-          </p>
-          <p className="text-xs text-light-textMuted/60 dark:text-dark-textMuted/60 mt-2 tracking-wide">
-            Working on it.
-          </p>
-        </div>
-
-        {/* Placeholder entries — uncomment when ready
-        {experience.map((item, index) => (
-          <div key={index} className="relative">
-            <div className="absolute -left-[37px] top-1.5 w-2 h-2 rounded-full bg-light-text dark:bg-dark-text outline outline-4 outline-light-bg dark:outline-dark-bg" />
-            <div className="text-xs font-semibold text-light-textMuted dark:text-dark-textMuted mb-2">{item.year}</div>
-            <h3 className="text-lg font-medium text-light-text dark:text-dark-text">{item.role}</h3>
-            <div className="text-sm font-medium text-light-textMuted dark:text-dark-textMuted mb-4 uppercase tracking-wider">{item.org}</div>
-            <p className="text-light-textMuted dark:text-dark-textMuted max-w-2xl leading-relaxed">{item.description}</p>
+          <div
+            className="liquid-surface p-6 max-w-2xl"
+            style={{ boxShadow: "var(--surface-pressed)" }}
+          >
+            <p className="text-light-textMuted dark:text-dark-textMuted text-sm leading-relaxed">
+              Nothing here yet — still in the building phase.
+            </p>
+            <p className="text-xs text-light-textMuted/60 dark:text-dark-textMuted/60 mt-2 tracking-wide">
+              Working on it.
+            </p>
           </div>
-        ))}
-        */}
+        </div>
       </motion.div>
     </section>
   );
