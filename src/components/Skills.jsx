@@ -75,8 +75,8 @@ const Skills = () => {
 
         {/* Easter-egg snippet — sits quietly beside the section label */}
         <CodeSnippet
-          code={`if (coffee) { code(); }`}
-          reveal={`// while(true) coffee++;`}
+          code={`// cat.on("overpet", () => breakEverything())`}
+          reveal={`// warning: she remembers how fast you clicked`}
           className="mb-8 -mt-2"
         />
 

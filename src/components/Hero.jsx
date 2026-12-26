@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   motion,
   useMotionValue,
@@ -8,8 +8,11 @@ import {
   useReducedMotion,
 } from "framer-motion";
 import { portfolioData } from "../data/portfolioData";
+import { useLab } from "../context/labState";
 import CodeSnippet from "./CodeSnippet";
 import PixelCat from "./PixelCat";
+import FallingAlphabets from "./FallingAlphabets";
+import { captureTextGlyphs } from "../utils/captureGlyphs";
 
 const MagneticBtn = ({ children, className, href, target, rel }) => {
   const shouldReduce = useReducedMotion();
@@ -56,8 +59,19 @@ const MagneticBtn = ({ children, className, href, target, rel }) => {
 
 const Hero = () => {
   const { person, links } = portfolioData;
+  const { catChaos } = useLab();
   const shouldReduce = useReducedMotion();
   const sectionRef = useRef(null);
+  const heroTextRef = useRef(null);
+  const [droppedGlyphs, setDroppedGlyphs] = useState([]);
+
+  useEffect(() => {
+    if (catChaos && heroTextRef.current) {
+      setDroppedGlyphs(captureTextGlyphs(heroTextRef.current));
+    } else {
+      setDroppedGlyphs([]);
+    }
+  }, [catChaos]);
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ["start start", "end start"],
@@ -96,11 +110,13 @@ const Hero = () => {
     >
       {/* Easter-egg snippet — bottom-right, intentionally subtle */}
       <CodeSnippet
-        code={`// TODO: become cracked at DSA`}
-        reveal={`// hint: poke the cat a few times for The Lab`}
+        code={`// beware of this cat`}
+        reveal={`// seriously, pet her gently...`}
         align="right"
         className="absolute bottom-8 right-6 hidden sm:block"
       />
+
+      <FallingAlphabets glyphs={droppedGlyphs} />
 
       <div className="w-full grid grid-cols-1 md:grid-cols-[1.25fr_0.75fr] items-center gap-12 relative z-10">
         <motion.div
@@ -110,6 +126,10 @@ const Hero = () => {
           style={shouldReduce ? undefined : { y: textParallax }}
           className="w-full"
         >
+          <div
+            ref={heroTextRef}
+            style={{ visibility: catChaos ? "hidden" : "visible" }}
+          >
           <motion.span
             variants={itemVariants}
             className="text-[10px] font-bold tracking-[0.3em] uppercase text-light-textMuted dark:text-dark-textMuted mb-6 block"
@@ -158,6 +178,7 @@ const Hero = () => {
             </span>
             {person.status}
           </motion.div>
+          </div>
         </motion.div>
 
         <motion.div
@@ -169,9 +190,13 @@ const Hero = () => {
               : { y: sculpParallax, scale: sculpScale }
           }
           transition={{ type: "spring", stiffness: 100, damping: 20, delay: 0.25 }}
-          className="flex flex-col items-center justify-center"
+          className="flex items-center justify-center gap-3"
         >
           <PixelCat />
+          <CodeSnippet
+            code={`// this cat is on steroids`}
+            className="hidden sm:block [writing-mode:vertical-rl]"
+          />
         </motion.div>
       </div>
     </section>

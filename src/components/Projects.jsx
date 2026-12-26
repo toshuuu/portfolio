@@ -24,7 +24,8 @@ const Projects = () => {
 
         {/* Easter-egg snippet */}
         <CodeSnippet
-          code={`const bugs = "features";`}
+          code={`// if the cat breaks the site, feed her`}
+          reveal={`// hint: she really likes fish`}
           className="mb-8 -mt-2"
         />
         

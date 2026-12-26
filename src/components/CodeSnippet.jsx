@@ -53,9 +53,9 @@ const CodeSnippet = ({
           transformOrigin: align === "right" ? "right center" : "left center",
         }}
         className={[
-          "font-mono text-[10px] leading-relaxed select-none pointer-events-auto",
-          "text-light-textMuted dark:text-dark-textMuted",
-          "opacity-45 sm:opacity-35 hover:opacity-80",
+          "font-mono text-xs leading-relaxed select-none pointer-events-auto",
+          "text-light-text/75 dark:text-dark-text/80",
+          "opacity-75 sm:opacity-65 hover:opacity-100",
           "transition-opacity duration-300",
           interactive ? "cursor-pointer" : "",
         ].join(" ")}
@@ -69,7 +69,7 @@ const CodeSnippet = ({
             animate={{ opacity: 1, y: 0 }}
             exit={shouldReduce ? undefined : { opacity: 0, y: -3 }}
             transition={spring}
-            className="font-mono text-[10px] text-light-textMuted dark:text-dark-textMuted opacity-75 mt-1"
+            className="font-mono text-xs text-light-text/85 dark:text-dark-text/90 opacity-90 mt-1"
           >
             {reveal}
           </motion.div>

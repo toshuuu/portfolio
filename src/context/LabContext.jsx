@@ -13,6 +13,15 @@ export function LabProvider({ children }) {
   const [commandOpen, setCommandOpen] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [catTheme, setCatTheme] = useState(false);
+  const [catChaos, setCatChaos] = useState(false);
+
+  const triggerCatChaos = useCallback(() => {
+    setCatChaos(true);
+  }, []);
+
+  const feedCat = useCallback(() => {
+    setCatChaos(false);
+  }, []);
 
   const isCustomized =
     catTheme ||
@@ -48,6 +57,12 @@ export function LabProvider({ children }) {
       root.classList.remove("cat-theme");
     }
 
+    if (catChaos) {
+      root.classList.add("cat-chaos");
+    } else {
+      root.classList.remove("cat-chaos");
+    }
+
     const cardRadius = Math.round(8 + (values.softness / 100) * 18); // 8px - 26px
     const btnRadius = Math.round(6 + (values.softness / 100) * 10); // 6px - 16px
     const shadowBlur = Math.round(10 + (values.softness / 100) * 20); // 10px - 30px
@@ -81,7 +96,7 @@ export function LabProvider({ children }) {
       "--sculp-light",
       (0.75 + values.lighting * 0.007).toFixed(3),
     );
-  }, [material, values, catTheme]);
+  }, [material, values, catTheme, catChaos]);
 
   const contextValue = useMemo(
     () => ({
@@ -105,8 +120,24 @@ export function LabProvider({ children }) {
       catTheme,
       setCatTheme,
       toggleCatTheme: () => setCatTheme((c) => !c),
+      catChaos,
+      triggerCatChaos,
+      feedCat,
     }),
-    [material, values, setValue, resetLab, isCustomized, labOpen, commandOpen, soundEnabled, catTheme],
+    [
+      material,
+      values,
+      setValue,
+      resetLab,
+      isCustomized,
+      labOpen,
+      commandOpen,
+      soundEnabled,
+      catTheme,
+      catChaos,
+      triggerCatChaos,
+      feedCat,
+    ],
   );
 
   return (

@@ -105,11 +105,15 @@ function samplePerimeter(u, w, h, pad, cr = 22) {
 
 export default function SkillSnake() {
   const reduced = useReducedMotion();
-  const { soundEnabled } = useLab();
+  const { soundEnabled, catChaos } = useLab();
   const soundRef = useRef(soundEnabled);
+  const chaosRef = useRef(catChaos);
   useEffect(() => {
     soundRef.current = soundEnabled;
   }, [soundEnabled]);
+  useEffect(() => {
+    chaosRef.current = catChaos;
+  }, [catChaos]);
 
   const pathRef = useRef(null);
   const headRef = useRef(null);
@@ -139,6 +143,8 @@ export default function SkillSnake() {
     surfaceRippleAge: 99,
     lastSkillIdx: 0,
     lastPillTick: 0,
+    panicPhase: 0,
+    exitProgress: 0,
   });
 
   useEffect(() => {
@@ -196,17 +202,34 @@ export default function SkillSnake() {
     window.addEventListener("pointerdown", onPointerDown, { passive: true });
 
     let raf = 0;
+    let lastTime = performance.now();
     const SEGMENTS = 40;
     const SNAKE_ARC = 0.16;
 
     const tick = (now) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+      lastTime = now;
       const w = window.innerWidth;
       const h = window.innerHeight;
       const pad = w < 640 ? 8 : 14;
+      const isPanicking = chaosRef.current;
 
       // Smooth spring-like scroll follow
       st.currentU += (st.targetU - st.currentU) * (reduced ? 1 : 0.085);
       st.wavePhase += reduced ? 0 : 0.095;
+      if (isPanicking) {
+        // Time-based speed so it's slow & smooth on 60Hz, 120Hz, and 144Hz displays
+        st.panicPhase += dt * (reduced ? 0.45 : 0.85);
+        // After ~4.5 rotations around the cat/middle, slowly slither out of the screen
+        if (st.panicPhase > Math.PI * 2 * 4.5) {
+          st.exitProgress += dt * 160;
+        }
+      } else {
+        st.panicPhase = 0;
+        st.exitProgress = 0;
+      }
+
+      const goneOffScreen = isPanicking && st.exitProgress > w + 260;
 
       let minDist = 9999;
       let nearestFrac = 0.5;
@@ -215,8 +238,30 @@ export default function SkillSnake() {
 
       for (let i = 0; i <= SEGMENTS; i++) {
         const frac = i / SEGMENTS; // 0 = tail, 1 = head
-        const u = st.currentU - (1 - frac) * SNAKE_ARC;
-        const base = samplePerimeter(u, w, h, pad);
+        let base;
+        if (isPanicking) {
+          const maxAngle = Math.PI * 2 * 4.5;
+          const t = Math.min(st.panicPhase, maxAngle) - (1 - frac) * 1.1;
+          const cx = w * 0.62;
+          const cy = h * 0.48;
+          const rx = w * 0.26;
+          const ry = h * 0.2;
+          let x = cx + Math.cos(t) * rx + st.exitProgress;
+          let y = cy + Math.sin(t) * ry - st.exitProgress * 0.18;
+          const dx =
+            st.exitProgress > 0
+              ? 1
+              : -Math.sin(t) * rx;
+          const dy =
+            st.exitProgress > 0
+              ? -0.18
+              : Math.cos(t) * ry;
+          const len = Math.hypot(dx, dy) || 1;
+          base = { x, y, nx: -dy / len, ny: dx / len };
+        } else {
+          const u = st.currentU - (1 - frac) * SNAKE_ARC;
+          base = samplePerimeter(u, w, h, pad);
+        }
         const dist = Math.hypot(st.pointerX - base.x, st.pointerY - base.y);
         if (dist < minDist) {
           minDist = dist;
@@ -226,8 +271,8 @@ export default function SkillSnake() {
         pts.push({ ...base, frac });
       }
 
-      const isTouching = minDist < 48;
-      if (isTouching && !reduced && now - st.lastImpulseAt > 240) {
+      const isTouching = (isPanicking && !goneOffScreen) || minDist < 48;
+      if (!isPanicking && minDist < 48 && !reduced && now - st.lastImpulseAt > 240) {
         st.lastImpulseAt = now;
         st.impulses.push({ frac: nearestFrac, age: 0, amp: 13 });
         if (st.impulses.length > 4) st.impulses.shift();
@@ -254,7 +299,9 @@ export default function SkillSnake() {
       const wavePts = pts.map((p) => {
         const idleWave = reduced
           ? 0
-          : Math.sin(p.frac * 11 - st.wavePhase * 0.7) * 1.5;
+          : isPanicking
+            ? Math.sin(p.frac * 28 - now * 0.055) * 3.4
+            : Math.sin(p.frac * 11 - st.wavePhase * 0.7) * 1.5;
 
         let rippleSum = 0;
         if (!reduced) {
@@ -441,11 +488,11 @@ export default function SkillSnake() {
         />
       </svg>
 
-      {/* Skill display badge — revealed when the visitor touches/hovers the snake */}
+      {/* Skill display badge — revealed when the visitor touches/hovers the snake or during panic */}
       <AnimatePresence mode="wait">
         {touched && (
           <motion.div
-            key={skill.name}
+            key={catChaos ? "panic" : skill.name}
             initial={reduced ? false : { opacity: 0, scale: 0.92 }}
             animate={{
               opacity: 0.98,
@@ -457,12 +504,18 @@ export default function SkillSnake() {
             transition={tactileSpring}
             className="fixed top-0 left-0 liquid-surface px-3 py-1.5 flex items-center gap-2 pointer-events-none"
           >
-            <span className="w-1.5 h-1.5 rounded-full bg-light-text dark:bg-dark-text opacity-75" />
+            <span
+              className={`w-1.5 h-1.5 rounded-full opacity-75 ${
+                catChaos
+                  ? "bg-red-500 animate-ping"
+                  : "bg-light-text dark:bg-dark-text"
+              }`}
+            />
             <span className="text-[11px] font-mono font-semibold text-light-text dark:text-dark-text whitespace-nowrap">
-              {skill.name}
+              {catChaos ? "AAAH!! CAT'S MAD!!" : skill.name}
             </span>
             <span className="text-[10px] font-mono text-light-textMuted dark:text-dark-textMuted whitespace-nowrap">
-              · {skill.role}
+              · {catChaos ? "panicking" : skill.role}
             </span>
           </motion.div>
         )}

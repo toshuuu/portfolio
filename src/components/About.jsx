@@ -47,7 +47,7 @@ const About = () => {
         {/* Easter-egg snippet */}
         <CodeSnippet
           code={`const me = {\n  learning: true,\n  sleep: false,\n};`}
-          reveal={`// status: coffee.refill() resolved in 12ms`}
+          reveal={`// p.s. don't spam-click the cat at the top`}
           className="mt-8"
         />
 

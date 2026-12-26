@@ -537,6 +537,59 @@ header,
   }
 }
 
+/* Angry Cat Chaos — whole app visibly destroyed until the cat is fed */
+:root.cat-chaos header {
+  transform: rotate(-4.5deg) translateY(22px) skewX(-4deg);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root.cat-chaos main > section:nth-of-type(even) {
+  transform: rotate(3.8deg) translate(14px, 28px) skewY(1.5deg);
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root.cat-chaos main > section:nth-of-type(odd):not(:first-of-type) {
+  transform: rotate(-4.2deg) translate(-16px, 36px) skewY(-1.5deg);
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root.cat-chaos .liquid-surface:not(.cat-safe),
+:root.cat-chaos .neu-card:not(.cat-safe),
+:root.cat-chaos .btn-primary:not(.cat-safe),
+:root.cat-chaos .btn-secondary:not(.cat-safe) {
+  border-color: rgba(239, 68, 68, 0.55) !important;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+}
+
+:root.cat-chaos .neu-card:nth-child(odd):not(.cat-safe),
+:root.cat-chaos .liquid-surface:nth-child(odd):not(.cat-safe) {
+  transform: rotate(-9deg) translate(-10px, 38px) scale(0.94);
+}
+
+:root.cat-chaos .neu-card:nth-child(even):not(.cat-safe),
+:root.cat-chaos .liquid-surface:nth-child(even):not(.cat-safe) {
+  transform: rotate(11deg) translate(12px, 52px) scale(0.92);
+}
+
+:root.cat-chaos main h2,
+:root.cat-chaos main h3 {
+  transform: rotate(-3.5deg) translateY(14px);
+  display: inline-block;
+  transition: transform 0.4s ease;
+}
+
+:root.cat-chaos main p:not(.cat-safe) {
+  transform: rotate(2.2deg) translateY(18px);
+  opacity: 0.72;
+  transition: transform 0.45s ease, opacity 0.3s ease;
+}
+
+:root.cat-chaos footer {
+  transform: rotate(5.5deg) translateY(24px) skewX(5deg);
+  opacity: 0.75;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
