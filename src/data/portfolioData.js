@@ -50,14 +50,15 @@ export const portfolioData = {
       github: "#",
       demo: "#"
     },
-    // {
-    //   id: "03",
-    //   name: "PROJECT NAME",
-    //   description: "Description",
-    //   tech: "Python · AI/ML",
-    //   github: "#",
-    //   demo: "#"
-    // }
+    {
+      id: "04" ,
+      name: "LeetCode Focus+",
+      description: "Manifest V3 Chrome extension enhancing LeetCode with contest Elo ratings, Focus & Spoiler modes, 12-element visibility controls, per-problem timers, quick notes, revision queues, custom labels, and local daily streak goals." ,
+      tech: "JavaScript · Chrome MV3 · HTML · CSS",
+      github: "https://github.com/toshuuu/Leetcode_Extension" ,
+      demo: "Unavailable"  
+  
+    }
   ],
   stats: {
     leetcode: {
@@ -85,15 +86,9 @@ export const portfolioData = {
   experience: [
     {
       year: "2026",
-      role: "ROLE / CONTRIBUTION",
-      org: "Organization",
-      description: "Description of work or contribution."
-    },
-    {
-      year: "2025",
-      role: "ROLE / CONTRIBUTION",
-      org: "Organization",
-      description: "Description."
+      role: "Project Intern — Crisis Information Detection System",
+      org: "IEEE",
+      description: "Developed a real-time Crisis Information Detection System during my IEEE internship to identify, analyze, and surface crisis-related incidents from online sources using React, Node.js, Express, MongoDB, and Socket.IO."
     }
   ],
   learning: [
@@ -105,10 +100,10 @@ export const portfolioData = {
   ],
   currentWork: [
     {
-      name: "Liquid Glass & Motion Animations",
-      description: "Exploring physics-driven UI surfaces, optical refraction, and tactile neumorphism in React.",
-      status: "Experimenting",
-      stack: "React · Framer Motion · Tailwind CSS",
+      name: "LeetCode Focus+",
+      description: "Building and refining a Manifest V3 Chrome extension for LeetCode with contest Elo ratings, Focus & Spoiler modes, timers, notes, and local streak tracking.",
+      status: "Building",
+      stack: "JavaScript · Chrome MV3 · HTML · CSS",
       href: "#projects"
     },
     {
