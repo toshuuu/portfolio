@@ -176,7 +176,15 @@ const LeetCodeSection = () => {
           >
             {/* Donut SVG */}
             <div className="relative w-44 h-44">
-              <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-4 rounded-full blur-xl opacity-35 dark:opacity-25"
+                style={{
+                  background:
+                    "radial-gradient(circle, rgba(16,185,129,0.22), rgba(245,158,11,0.16), rgba(244,63,94,0.14), transparent 72%)",
+                }}
+              />
+              <svg className="w-full h-full -rotate-90 relative" viewBox="0 0 100 100">
                 {/* track */}
                 <circle cx="50" cy="50" r="44" fill="none" strokeWidth="6"
                   className="stroke-light-surfaceHover dark:stroke-dark-surfaceHover" />
